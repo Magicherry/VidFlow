@@ -652,3 +652,8 @@ LocalSub_MissingSubtitle	The selected subtitle file no longer exists. Choose it 
 LocalSub_TimedSubtitleRequired	Embedding needs a timed subtitle file. TXT and Markdown cannot be embedded.	内嵌需要带时间轴的字幕文件，TXT 和 Markdown 无法内嵌。
 Status_WaitingTools	Waiting for component updates to finish…	正在等待组件更新完成…
 Tools_WorkBusy	Tasks are using these components. Wait for downloads, conversion, subtitles or model installation to finish, then try again.	组件正在被任务使用，请等待下载、转换、字幕处理或模型安装完成后再更新。
+Mode_Gif	GIF	GIF
+Error_GifNeedsFfmpeg	Saving as GIF needs ffmpeg. Install it in Settings → About & updates.	保存为 GIF 需要 ffmpeg，请先在「设置 → 关于与更新」中安装。
+Status_ConvertingGif	Creating GIF…	正在生成 GIF…
+Home_ClearTip	Clear link and parsed results	清除链接与解析结果
+Downloads_RetryFailed	Retry all failed	重试失败任务

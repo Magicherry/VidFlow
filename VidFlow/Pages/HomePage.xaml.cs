@@ -55,10 +55,20 @@ public sealed partial class HomePage : Page
         GlobalPlatforms.ItemsSource = cards.Where(c => Connectivity.NeedsProxy(c.Platform)).ToList();
     }
 
-    void UpdateEmptyState() =>
-        EmptyState.Visibility = new[] { LoadingCard, PreviewCard, PlaylistCard, BatchCard }.Any(c => c.Visibility == Visibility.Visible)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+    void UpdateEmptyState()
+    {
+        var active = new[] { LoadingCard, PreviewCard, PlaylistCard, BatchCard }.Any(c => c.Visibility == Visibility.Visible);
+        EmptyState.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
+        UpdateClearButton();
+    }
+
+    void UpdateClearButton()
+    {
+        var hasContent = !string.IsNullOrEmpty(UrlBox.Text)
+            || MessageBar.IsOpen
+            || new[] { LoadingCard, PreviewCard, PlaylistCard, BatchCard }.Any(c => c.Visibility == Visibility.Visible);
+        ClearButton.Visibility = hasContent ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     async void PlatformSignIn_Click(object sender, RoutedEventArgs e)
     {
@@ -234,6 +244,27 @@ public sealed partial class HomePage : Page
 
     async void Parse_Click(object sender, RoutedEventArgs e) => await ParseAsync();
 
+    void UrlBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateClearButton();
+
+    void ClearAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ClearButton.Visibility != Visibility.Visible) return;
+        Clear_Click(sender, new RoutedEventArgs());
+        args.Handled = true;
+    }
+
+    void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        _parseCts?.Cancel();
+        _parseCts = null;
+        LoadingCard.Visibility = Visibility.Collapsed;
+        ParseButton.IsEnabled = true;
+        UrlBox.Text = "";
+        ResetResults();
+        UpdateClearButton();
+        UrlBox.Focus(FocusState.Programmatic);
+    }
+
     void CancelParse_Click(object sender, RoutedEventArgs e) => _parseCts?.Cancel();
 
     async Task ParseAsync()
@@ -295,8 +326,13 @@ public sealed partial class HomePage : Page
         _playlist = null;
         _batch = [];
         _thumb = null;
+        ThumbImage.Source = null;
+        PlaylistThumbImage.Source = null;
+        EntriesList.ItemsSource = null;
+        BatchList.ItemsSource = null;
         MessageBar.IsOpen = false;
         PreviewCard.Visibility = PlaylistCard.Visibility = BatchCard.Visibility = OptionsPanel.Visibility = Visibility.Collapsed;
+        UpdateClearButton();
     }
 
     /// <summary>Shows the options for what was parsed, keeping the user's current per-task choices.</summary>
@@ -590,8 +626,9 @@ public sealed partial class HomePage : Page
             return;
         }
 
-        ShowMessage(InfoBarSeverity.Success, added, L.Get("Home_Added"), showViewButton: true);
         UrlBox.Text = "";
+        ResetResults();
+        ShowMessage(InfoBarSeverity.Success, added, L.Get("Home_Added"), showViewButton: true);
     }
 
     static string SafeFolderName(string name)
@@ -611,6 +648,13 @@ public sealed partial class HomePage : Page
         MessageActionButton.Content = loginPlatform is not null ? L.Get("Home_LoginNow") : L.Get("Home_ViewDownloads");
         MessageActionButton.Visibility = showViewButton || loginPlatform is not null ? Visibility.Visible : Visibility.Collapsed;
         MessageBar.IsOpen = true;
+        UpdateClearButton();
+    }
+
+    void MessageBar_CloseButtonClick(InfoBar sender, object args)
+    {
+        MessageBar.IsOpen = false;
+        UpdateClearButton();
     }
 
     async void MessageAction_Click(object sender, RoutedEventArgs e)
@@ -621,6 +665,7 @@ public sealed partial class HomePage : Page
             return;
         }
         MessageBar.IsOpen = false;
+        UpdateClearButton();
         var url = _video?.Url ?? _playlist?.Url;
         await new LoginWindow(platform).ShowAsync();
         // Re-parse so the quality list reflects what the signed-in account can access.

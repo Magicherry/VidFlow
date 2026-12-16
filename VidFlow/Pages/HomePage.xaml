@@ -10,6 +10,10 @@
     xmlns:tk="using:CommunityToolkit.WinUI.Controls"
     NavigationCacheMode="Required">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Escape" Invoked="ClearAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Resources>
         <DataTemplate x:Key="PlatformCard" x:DataType="local:HomePlatform">
             <Border Padding="16" Style="{StaticResource CardStyle}">
@@ -128,6 +132,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <!--  Single line so it always lines up with the buttons; pasted line breaks become spaces
                           (several links still work, they are split on whitespace).  -->
@@ -140,6 +145,7 @@
                         Paste="UrlBox_Paste"
                         PlaceholderText="{x:Bind l:L.Get('Home_UrlPlaceholder')}"
                         PreviewKeyDown="UrlBox_PreviewKeyDown"
+                        TextChanged="UrlBox_TextChanged"
                         TextWrapping="NoWrap" />
                     <Button
                         Grid.Column="1"
@@ -153,8 +159,21 @@
                         <FontIcon FontSize="16" Glyph="&#xE77F;" />
                     </Button>
                     <Button
-                        x:Name="ParseButton"
+                        x:Name="ClearButton"
                         Grid.Column="2"
+                        Width="40"
+                        Height="40"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind l:L.Get('Common_Clear')}"
+                        Click="Clear_Click"
+                        ToolTipService.ToolTip="{x:Bind l:L.Get('Home_ClearTip')}"
+                        Visibility="Collapsed">
+                        <FontIcon FontSize="15" Glyph="&#xE74D;" />
+                    </Button>
+                    <Button
+                        x:Name="ParseButton"
+                        Grid.Column="3"
                         Height="40"
                         MinWidth="104"
                         VerticalAlignment="Center"
@@ -171,6 +190,7 @@
                      collapsing it with IsOpen keeps the gaps even.  -->
                 <InfoBar
                     x:Name="MessageBar"
+                    CloseButtonClick="MessageBar_CloseButtonClick"
                     IsOpen="False"
                     Visibility="{x:Bind MessageBar.IsOpen, Mode=OneWay}">
                     <InfoBar.ActionButton>

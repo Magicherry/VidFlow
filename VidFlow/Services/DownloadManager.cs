@@ -120,6 +120,11 @@ public sealed class DownloadManager
         foreach (var item in Items.Where(i => i.CanResume).ToList()) Resume(item);
     }
 
+    public void RetryAllFailed()
+    {
+        foreach (var item in Items.Where(i => i.State == DownloadState.Failed).ToList()) Retry(item);
+    }
+
     public void Cancel(DownloadItem item)
     {
         if (item.Record.IsSubtitleRetry && !item.IsRunning)
@@ -388,7 +393,9 @@ public sealed class DownloadManager
         if (p.Processing)
         {
             item.State = DownloadState.Processing;
-            item.StatusText = item.Request.Mode == "video" ? L.Get("Status_Merging") : L.Get("Status_Converting");
+            item.StatusText = item.Request.IsGif ? L.Get("Status_ConvertingGif")
+                : item.Request.Mode == "video" ? L.Get("Status_Merging")
+                : L.Get("Status_Converting");
             UpdateOverallProgress();
             return;
         }

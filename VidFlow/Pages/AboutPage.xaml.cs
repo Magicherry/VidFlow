@@ -23,11 +23,13 @@ public sealed partial class AboutPage : Page
         SettingsPage.AddItems(UpdateModeCombo, ("auto", L.Get("UpdateMode_Auto")), ("notify", L.Get("UpdateMode_Notify")),
             ("manual", L.Get("UpdateMode_Manual")));
 
-        // The page is recreated on each visit: subscribe while shown, unsubscribe when it goes away.
+        // Subscribe while shown, unsubscribe when it goes away.
         Loaded += (_, _) =>
         {
             App.Updates.Changed += RefreshUpdate;
             App.Tools.Changed += ShowTools;
+            RefreshUpdate();
+            if (_rows.Length > 0) ShowTools();
         };
         Unloaded += (_, _) =>
         {
@@ -45,9 +47,10 @@ public sealed partial class AboutPage : Page
         AutoUpdateToggle.IsOn = AppSettings.Current.AutoUpdateYtDlp;
         _loading = false;
         RefreshUpdate();
-        // Opening the page never goes online: it shows what the last check found. "Check for updates" asks again.
-        _ = App.Tools.LoadKnownAsync();
-        BuildToolRows();
+        if (_rows.Length == 0) BuildToolRows();
+        else ShowTools();
+        // Opening the page never goes online: it shows what the last check found. Defer probing until after the page paints.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => _ = App.Tools.LoadKnownAsync());
     }
 
     void Breadcrumb_ItemClicked(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)

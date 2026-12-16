@@ -125,6 +125,7 @@
   <data name="Downloads_PauseAll" xml:space="preserve"><value>全部暂停</value></data>
   <data name="Downloads_Platform" xml:space="preserve"><value>平台</value></data>
   <data name="Downloads_ResumeAll" xml:space="preserve"><value>全部继续</value></data>
+  <data name="Downloads_RetryFailed" xml:space="preserve"><value>重试失败任务</value></data>
   <data name="Downloads_Search" xml:space="preserve"><value>搜索标题或链接</value></data>
   <data name="Downloads_Title" xml:space="preserve"><value>下载列表</value></data>
   <data name="Drop_Caption" xml:space="preserve"><value>用 VidFlow 下载</value></data>
@@ -144,6 +145,7 @@
   <data name="Error_DouyinUnavailable" xml:space="preserve"><value>无法获取这个抖音作品：可能已删除、仅作者可见，或需要登录（可在「账号」页面登录抖音后重试）。</value></data>
   <data name="Error_EmbedSubtitles" xml:space="preserve"><value>无法把字幕放进视频</value></data>
   <data name="Error_EmptyPlaylist" xml:space="preserve"><value>这个播放列表中没有可下载的视频。</value></data>
+  <data name="Error_GifNeedsFfmpeg" xml:space="preserve"><value>保存为 GIF 需要 ffmpeg，请先在「设置 → 关于与更新」中安装。</value></data>
   <data name="Error_Network" xml:space="preserve"><value>网络连接失败。访问 YouTube 可能需要在「设置 → 网络与速度」中配置代理。</value></data>
   <data name="Error_NoCover" xml:space="preserve"><value>这个作品没有封面图片。</value></data>
   <data name="Error_NoFfmpeg" xml:space="preserve"><value>此操作需要 ffmpeg，请在「设置 → 关于与更新」中安装。</value></data>
@@ -172,6 +174,7 @@
   <data name="Home_BiliLoginHintTitle" xml:space="preserve"><value>登录解锁更高画质</value></data>
   <data name="Home_BrowserCookiesFailed" xml:space="preserve"><value>无法读取浏览器 Cookie（Chrome / Edge 运行时会锁定），本次已跳过。建议改用「账号」页登录。</value></data>
   <data name="Home_BrowserCookiesFailedTitle" xml:space="preserve"><value>浏览器 Cookie 读取失败</value></data>
+  <data name="Home_ClearTip" xml:space="preserve"><value>清除链接与解析结果</value></data>
   <data name="Home_ClipboardEmpty" xml:space="preserve"><value>剪贴板中没有找到链接。</value></data>
   <data name="Home_ConfirmManyBody" xml:space="preserve"><value>将添加 {0} 个视频，按同时下载数依次进行，可随时暂停或取消。</value></data>
   <data name="Home_ConfirmManyTitle" xml:space="preserve"><value>要添加这么多下载任务吗？</value></data>
@@ -291,6 +294,7 @@
   <data name="Login_WebViewFailed" xml:space="preserve"><value>无法启动内置浏览器（WebView2）：{0}</value></data>
   <data name="Mode_Audio" xml:space="preserve"><value>音频</value></data>
   <data name="Mode_Cover" xml:space="preserve"><value>封面</value></data>
+  <data name="Mode_Gif" xml:space="preserve"><value>GIF</value></data>
   <data name="Mode_M4a" xml:space="preserve"><value>音频 (M4A)</value></data>
   <data name="Mode_Mp3" xml:space="preserve"><value>音频 (MP3)</value></data>
   <data name="Mode_Photos" xml:space="preserve"><value>图片</value></data>
@@ -517,6 +521,7 @@
   <data name="Status_CompletedNoSubtitles" xml:space="preserve"><value>已完成 · {0} · 未获取到字幕：{1}</value></data>
   <data name="Status_Connecting" xml:space="preserve"><value>正在连接…</value></data>
   <data name="Status_Converting" xml:space="preserve"><value>正在转换音频…</value></data>
+  <data name="Status_ConvertingGif" xml:space="preserve"><value>正在生成 GIF…</value></data>
   <data name="Status_Merging" xml:space="preserve"><value>正在合并音视频…</value></data>
   <data name="Status_Next" xml:space="preserve"><value>已置顶，即将开始</value></data>
   <data name="Status_Paused" xml:space="preserve"><value>已暂停</value></data>

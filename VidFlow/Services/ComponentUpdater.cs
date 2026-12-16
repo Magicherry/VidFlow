@@ -20,6 +20,7 @@ public sealed class Component
     public required Func<IProgress<double>, CancellationToken, Task> Install { get; init; }
 
     public ToolState State { get; internal set; }
+    public string? ResolvedPath { get; internal set; }
     public string? Version { get; internal set; }
     public string? Latest { get; internal set; }
     /// <summary>Install progress in percent; null until the download reports its size.</summary>
@@ -81,15 +82,22 @@ public sealed class ComponentUpdater
         Changed?.Invoke();
         await Task.WhenAll(Components.Select(async c =>
         {
-            var exe = c.Path();
-            c.Version = exe is null ? null : await c.GetVersion(exe);
-            AppSettings.Current.LatestToolVersions.TryGetValue(c.Name, out var latest);
+            var (exe, version, state, latest) = await Task.Run(async () =>
+            {
+                var path = c.Path();
+                var ver = path is null ? null : await c.GetVersion(path);
+                AppSettings.Current.LatestToolVersions.TryGetValue(c.Name, out var knownLatest);
+                var st = path is null ? ToolState.Missing
+                    : !ToolManager.IsManaged(path) ? ToolState.SystemCopy
+                    : knownLatest is null ? ToolState.Unknown
+                    : c.IsUpToDate(ver, knownLatest) ? ToolState.UpToDate
+                    : ToolState.UpdateAvailable;
+                return (path, ver, st, knownLatest);
+            });
+            c.ResolvedPath = exe;
+            c.Version = version;
             c.Latest = latest;
-            c.State = exe is null ? ToolState.Missing
-                : !ToolManager.IsManaged(exe) ? ToolState.SystemCopy
-                : latest is null ? ToolState.Unknown
-                : c.IsUpToDate(c.Version, latest) ? ToolState.UpToDate
-                : ToolState.UpdateAvailable;
+            c.State = state;
         }));
         Loading = false;
         Changed?.Invoke();
@@ -103,7 +111,7 @@ public sealed class ComponentUpdater
         Checking = true;
         foreach (var c in Components)
         {
-            c.State = c.Path() is null ? ToolState.Missing : ToolState.Checking;
+            c.State = ToolState.Checking;
             c.Version = null;
         }
         Changed?.Invoke();
@@ -121,8 +129,14 @@ public sealed class ComponentUpdater
 
     async Task CheckAsync(Component c, bool refresh)
     {
-        var exe = c.Path();
-        if (exe is null) return;
+        var exe = await Task.Run(c.Path);
+        c.ResolvedPath = exe;
+        if (exe is null)
+        {
+            c.State = ToolState.Missing;
+            Changed?.Invoke();
+            return;
+        }
         c.Version = await c.GetVersion(exe);
         if (!ToolManager.IsManaged(exe))
         {
@@ -138,7 +152,7 @@ public sealed class ComponentUpdater
             var latest = c.GetLatest(refresh);
             c.Latest = await Task.WhenAny(latest, Task.Delay(CheckTimeout)) == latest ? await latest : null;
             c.State = c.Latest is null ? ToolState.CheckFailed
-                : c.IsUpToDate(c.Version, c.Latest) ? ToolState.UpToDate
+                : await Task.Run(() => c.IsUpToDate(c.Version, c.Latest)) ? ToolState.UpToDate
                 : ToolState.UpdateAvailable;
         }
         catch (Exception ex)
@@ -178,7 +192,9 @@ public sealed class ComponentUpdater
                     Changed?.Invoke();
                 });
                 await Task.Run(() => c.Install(progress, CancellationToken.None));
-                var version = await c.GetVersion(c.Path());
+                var exe = await Task.Run(c.Path);
+                c.ResolvedPath = exe;
+                var version = await c.GetVersion(exe);
                 done.Add($"{c.Name} {(c.Name == "ffmpeg" ? ShortFfmpeg(version) : version) ?? ""}".Trim());
                 Log.Info($"Installed {done[^1]}");
             }

@@ -1,8 +1,10 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using VidFlow.Localization;
 using VidFlow.Services;
+using Windows.System;
 
 namespace VidFlow.Pages;
 
@@ -91,8 +93,8 @@ public sealed partial class SettingsPage : Page
         ShowSpeech();
         ConcurrencyCombo.SelectedItem = Math.Clamp(s.MaxConcurrent, 1, 5);
         MultiConnectionToggle.IsOn = s.MultiConnection;
-        // Needs aria2 (Components page); say so rather than silently doing nothing.
-        MultiConnectionCard.Description = ToolManager.Aria2Path is null ? L.Get("Settings_MultiConnectionNeedsAria2") : "";
+        // Needs aria2 (Components page); check off the UI thread so entering Settings never scans %PATH% synchronously.
+        _ = RefreshAria2NoteAsync();
         if (s.SpeedLimitKBps > 0) s.SpeedLimitValueKBps = s.SpeedLimitKBps;
         SpeedToggle.IsOn = s.SpeedLimitKBps > 0;
         ShowSpeed(s.SpeedLimitKBps > 0 ? s.SpeedLimitKBps : s.SpeedLimitValueKBps);
@@ -340,20 +342,38 @@ public sealed partial class SettingsPage : Page
         AppSettings.Save();
     }
 
-    void ProxyBox_LostFocus(object sender, RoutedEventArgs e)
+    async Task RefreshAria2NoteAsync()
+    {
+        var hasAria2 = await Task.Run(() => ToolManager.Aria2Path is not null);
+        MultiConnectionCard.Description = hasAria2 ? "" : L.Get("Settings_MultiConnectionNeedsAria2");
+    }
+
+    void ProxyBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter) return;
+        e.Handled = true;
+        SaveProxy(check: true);
+    }
+
+    void ProxyBox_LostFocus(object sender, RoutedEventArgs e) => SaveProxy(check: true);
+
+    void SaveProxy(bool check)
     {
         var proxy = ProxyBox.Text.Trim();
         if (proxy == AppSettings.Current.Proxy) return;
         AppSettings.Current.Proxy = proxy;
         AppSettings.Save();
         // A new proxy: does YouTube work with it?
-        _ = Task.Run(() => Connectivity.CheckYouTubeAsync());
+        if (check) _ = Task.Run(() => Connectivity.CheckYouTubeAsync());
     }
 
     // ---- Connection test ---------------------------------------------------------------------------------------
 
-    async void TestConnectivity_Click(object sender, RoutedEventArgs e) =>
+    async void TestConnectivity_Click(object sender, RoutedEventArgs e)
+    {
+        SaveProxy(check: false);
         await Task.Run(() => Connectivity.CheckYouTubeAsync());
+    }
 
     void OnConnectivityChanged() => DispatcherQueue.TryEnqueue(ShowConnectivity);
 

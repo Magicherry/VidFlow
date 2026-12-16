@@ -21,7 +21,7 @@ public sealed class DownloadTemplate
     public bool IsBuiltIn => NameKey is not null;
     public string DisplayName => NameKey is null ? Name : L.Get(NameKey);
 
-    public string Mode { get; set; } = "video";            // video | audio | cover | subtitles
+    public string Mode { get; set; } = "video";            // video | audio | gif | cover | subtitles
     public int MaxHeight { get; set; }                     // 0 = best (original)
     public string Codec { get; set; } = VideoCodecs.Auto;
 
@@ -78,7 +78,8 @@ public sealed class DownloadTemplate
         && FolderTemplate == o.FolderTemplate;
 
     public DownloadRequest ToRequest(string url, string baseFolder) =>
-        new(url, Mode is "audio" or "cover" or DownloadRequest.SubtitlesMode ? Mode : "video", Mode == "video" ? MaxHeight : 0,
+        new(url, Mode is "audio" or "cover" or DownloadRequest.SubtitlesMode or DownloadRequest.GifMode ? Mode : "video",
+            Mode is "video" or DownloadRequest.GifMode ? MaxHeight : 0,
             Subtitles && Mode is "video" or "audio", baseFolder, Codec, Container, AudioFormat, AudioQuality, AudioLanguage, Recode,
             FileNameTemplate, FolderTemplate, DynamicRange, SubtitleFiles.Normalize(SubtitleFormat), SubtitleLanguage,
             EmbedSubtitles && Subtitles && Mode == "video");

@@ -2168,3 +2168,110 @@ public class SubtitleRegressionTests
         Assert.Equal("100%% title-1080p.%(ext)s", args[args.IndexOf("-o") + 1]);
     }
 }
+
+public class GifDownloadTests
+{
+    static readonly YtDlpArgs.Environment WithFfmpeg = new(@"C:\ff", null, false);
+
+    [Fact]
+    public void PhotoPostRecognizesGifContentType()
+    {
+        Assert.Equal(".gif", PhotoPosts.ExtensionFor("image/gif", ".jpg"));
+        Assert.Equal(".gif", PhotoPosts.ExtensionFor("IMAGE/GIF", ".jpg"));
+    }
+
+    [Fact]
+    public void TemplateToRequestPreservesGifModeAndMaxHeightWithoutSubtitles()
+    {
+        var t = new DownloadTemplate
+        {
+            Mode = DownloadRequest.GifMode,
+            MaxHeight = 480,
+            Subtitles = true,
+            EmbedSubtitles = true,
+            DynamicRange = MediaFeatures.DolbyVision,
+        };
+        var req = t.ToRequest("https://x.com/user/status/123", @"C:\dl");
+        Assert.True(req.IsGif);
+        Assert.Equal(480, req.MaxHeight);
+        Assert.False(req.WriteSubtitles);
+        Assert.False(req.EmbedSubtitles);
+        Assert.False(req.NeedsMkv);
+        Assert.Null(FormatCompatibility.Check(t));
+    }
+
+    [Fact]
+    public void YtDlpArgsForGifRequestsVideoOnlySdrStream()
+    {
+        var req = new DownloadTemplate { Mode = DownloadRequest.GifMode, MaxHeight = 480 }
+            .ToRequest("https://x.com/user/status/123", @"C:\dl");
+        var args = YtDlpArgs.Download(req, new AppSettings { EmbedMetadata = true }, WithFfmpeg, includeSubtitles: false);
+        var fmt = args[args.IndexOf("-f") + 1];
+        Assert.DoesNotContain("+ba", fmt);
+        Assert.StartsWith("bv*", fmt);
+        var sort = args[args.IndexOf("-S") + 1];
+        Assert.Contains("res:480", sort);
+        Assert.Contains("hdr:SDR", sort);
+        Assert.DoesNotContain("--embed-metadata", args);
+        Assert.DoesNotContain("--embed-thumbnail", args);
+        Assert.DoesNotContain("--merge-output-format", args);
+    }
+
+    [Fact]
+    public void YtDlpArgsForDirectGifSkipsAudioAndRemux()
+    {
+        var req = new DownloadTemplate { Mode = DownloadRequest.GifMode, Container = "mkv" }
+            .ToRequest("https://www.douyin.com/video/123", @"C:\dl");
+        var direct = new YtDlpArgs.DirectMedia("https://cdn.example/v.mp4", "https://www.douyin.com/", new Dictionary<string, string?>());
+        var args = YtDlpArgs.Download(req, new AppSettings(), WithFfmpeg, direct);
+        Assert.DoesNotContain("-x", args);
+        Assert.DoesNotContain("--remux-video", args);
+        Assert.DoesNotContain("--recode-video", args);
+    }
+
+    [Fact]
+    public void GifArgumentsUsePaletteAndRespectMaxHeight()
+    {
+        var best = MediaConverter.GifArguments("in.mp4", "out.gif");
+        Assert.Contains("-an", best);
+        Assert.Contains("-loop", best);
+        var bestFilter = best[best.IndexOf("-vf") + 1];
+        Assert.Contains("palettegen", bestFilter);
+        Assert.Contains("paletteuse", bestFilter);
+        Assert.Contains("min(720,", bestFilter);
+
+        var capped = MediaConverter.GifArguments("in.mp4", "out.gif", 480);
+        var cappedFilter = capped[capped.IndexOf("-vf") + 1];
+        Assert.Contains("min(480,", cappedFilter);
+    }
+
+    [Fact]
+    public void GifOutputPathPreservesTemplateSubfolders()
+    {
+        var work = @"C:\temp\vidflow-gif-123";
+        var downloaded = @"C:\temp\vidflow-gif-123\X\alice\clip [1].mp4";
+        Assert.Equal(@"C:\Downloads\X\alice\clip [1].gif", YtDlpService.GifOutputPath(@"C:\Downloads", work, downloaded));
+    }
+
+    [Fact]
+    public void FilterAndLabelsRecognizeGifDownloads()
+    {
+        var t = new DownloadTemplate { Mode = DownloadRequest.GifMode, MaxHeight = 480 };
+        var req = t.ToRequest("https://x.com/user/status/123", @"C:\dl");
+        Assert.Equal(DownloadKind.Gif, DownloadFilter.KindOf(req));
+        Assert.Contains("GIF · 480p", DownloadLabels.Label(req, null));
+        Assert.Contains("480p", DownloadLabels.Summary(t));
+    }
+
+    [Fact]
+    public void MediaConverterSupportsVideoToGifWithProgress()
+    {
+        Assert.Contains("gif", MediaConverter.TargetsFor("clip.mp4"));
+        var probe = new MediaProbe(["h264"], ["aac"], 5.0);
+        Assert.False(MediaConverter.IsRewrap("gif", probe));
+        var args = MediaConverter.Arguments("clip.mp4", "clip.gif", "gif", probe);
+        Assert.Contains("-progress", args);
+        Assert.Contains("pipe:1", args);
+        Assert.Contains("palettegen", args[args.IndexOf("-vf") + 1]);
+    }
+}

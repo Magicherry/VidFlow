@@ -65,7 +65,7 @@ public static class YtDlpArgs
         {
             // One ready-made MP4 with picture and sound: nothing to choose or merge.
             args.AddRange(["--add-header", $"Referer:{direct.Referer}"]);
-            if (req.IsCover) { }
+            if (req.IsCover || req.IsGif) { }
             else if (req.IsAudio)
                 args.AddRange(["-x", "--audio-format", req.AudioOutputFormat,
                     "--audio-quality", req.AudioOutputFormat is "flac" or "wav" || req.AudioQuality <= 0 ? "0" : $"{req.AudioQuality}K"]);
@@ -102,6 +102,25 @@ public static class YtDlpArgs
                 : ["--sub-format", target == "srt" ? "srt/vtt/best" : $"{target}/best"]);
             // Nothing is downloaded, so "after_move" never comes: list the files saved instead.
             args.AddRange(["--print", "after_video:" + SubtitleFiles.ResultTemplate]);
+            args.AddRange(Common(s, env));
+            args.Add(req.Url);
+            return args;
+        }
+
+        if (req.IsGif)
+        {
+            // Video only (GIF has no sound); prefer SDR so 10-bit HDR doesn't wash out without tone-mapping.
+            args.AddRange(["-f", string.Join('/', new[] { $"bv*{NotImage}", $"b{NotImage}", "b" }.Distinct())]);
+            var sort = new List<string>
+            {
+                req.MaxHeight > 0 ? $"res:{req.MaxHeight}" : "res",
+                MediaFeatures.HdrSort(MediaFeatures.Sdr, compatibilityMode: false),
+                "fps", "tbr",
+            };
+            args.AddRange(["-S", string.Join(',', sort)]);
+            if (!includeSubtitles) args.AddRange(["--no-write-subs", "--no-write-auto-subs"]);
+            if (s.SpeedLimitKBps > 0) args.AddRange(["-r", $"{s.SpeedLimitKBps}K"]);
+            args.AddRange(Connections(s, env));
             args.AddRange(Common(s, env));
             args.Add(req.Url);
             return args;

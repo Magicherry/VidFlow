@@ -93,6 +93,11 @@
                                 <FontIcon Glyph="&#xE768;" />
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
+                        <MenuFlyoutItem Click="RetryFailed_Click" Text="{x:Bind l:L.Get('Downloads_RetryFailed')}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE72C;" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
                         <MenuFlyoutSeparator />
                         <MenuFlyoutItem Click="ClearFinished_Click" Text="{x:Bind l:L.Get('Downloads_ClearFinished')}">
                             <MenuFlyoutItem.Icon>
@@ -197,6 +202,7 @@
                     <Border
                         Padding="12"
                         AutomationProperties.Name="{x:Bind Title, Mode=OneWay}"
+                        DoubleTapped="DownloadRow_DoubleTapped"
                         Style="{StaticResource CardStyle}">
                         <Grid ColumnSpacing="16">
                             <!--  Fixed action column (room for 3 buttons) keeps progress bars the same length in every row  -->

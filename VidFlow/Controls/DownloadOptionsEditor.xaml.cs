@@ -24,7 +24,8 @@ public sealed partial class DownloadOptionsEditor : UserControl
     public DownloadOptionsEditor()
     {
         InitializeComponent();
-        AddItems(ModeCombo, ("video", L.Get("Mode_Video")), ("audio", L.Get("Mode_Audio")), ("cover", L.Get("Mode_Cover")),
+        AddItems(ModeCombo, ("video", L.Get("Mode_Video")), ("audio", L.Get("Mode_Audio")),
+            (DownloadRequest.GifMode, L.Get("Mode_Gif")), ("cover", L.Get("Mode_Cover")),
             (DownloadRequest.SubtitlesMode, L.Get("Mode_Subtitles")));
         AddItems(SubFormatCombo, SubtitleFiles.Formats.Select(f => (f, SubtitleFiles.DisplayName(f))).ToArray());
         AddItems(ContainerCombo, ("mp4", L.Get("Container_Mp4")), ("mkv", L.Get("Container_Mkv")), ("webm", L.Get("Container_Webm")));
@@ -97,7 +98,7 @@ public sealed partial class DownloadOptionsEditor : UserControl
         _video = video;
         _loading = true;
 
-        Select(ModeCombo, options.Mode is "audio" or "cover" or DownloadRequest.SubtitlesMode ? options.Mode : "video");
+        Select(ModeCombo, options.Mode is "audio" or "cover" or DownloadRequest.SubtitlesMode or DownloadRequest.GifMode ? options.Mode : "video");
         Select(SubFormatCombo, SubtitleFiles.Normalize(options.SubtitleFormat));
         FillSubtitleLanguages();
         FillQualities();
@@ -396,16 +397,18 @@ public sealed partial class DownloadOptionsEditor : UserControl
     void Refresh()
     {
         var video = _options.Mode == "video";
+        var gif = _options.Mode == DownloadRequest.GifMode;
         var cover = _options.Mode == "cover";
         var subtitles = _options.Mode == DownloadRequest.SubtitlesMode;
-        QualityCard.Visibility = CodecCard.Visibility = ContainerCard.Visibility = RecodeCard.Visibility =
+        QualityCard.Visibility = video || gif ? Visibility.Visible : Visibility.Collapsed;
+        CodecCard.Visibility = ContainerCard.Visibility = RecodeCard.Visibility =
             video ? Visibility.Visible : Visibility.Collapsed;
-        // A cover is just the image, subtitles just the text: no sound to choose.
-        AudioExpander.Visibility = cover || subtitles ? Visibility.Collapsed : Visibility.Visible;
+        // A cover or GIF has no sound, subtitles just the text: no sound to choose.
+        AudioExpander.Visibility = cover || subtitles || gif ? Visibility.Collapsed : Visibility.Visible;
         // Only media downloads have optional subtitles. For subtitles-only the choices are the main content.
-        SubtitlesCard.Visibility = cover || subtitles ? Visibility.Collapsed : Visibility.Visible;
+        SubtitlesCard.Visibility = cover || subtitles || gif ? Visibility.Collapsed : Visibility.Visible;
         SubsToggle.Visibility = subtitles ? Visibility.Collapsed : Visibility.Visible;
-        var on = !cover && (subtitles || _options.Subtitles);
+        var on = !cover && !gif && (subtitles || _options.Subtitles);
         SubtitleChoices.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         SubFormatCard.Visibility = video && _options.EmbedSubtitles ? Visibility.Collapsed : Visibility.Visible;
         EmbedCard.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
@@ -420,11 +423,12 @@ public sealed partial class DownloadOptionsEditor : UserControl
         var request = _options.ToRequest("", "");
         var ext = subtitles ? SubtitleFiles.Normalize(_options.SubtitleFormat)
             : cover ? "jpg"
+            : gif ? "gif"
             : video ? (request.NeedsMkv ? "mkv" : _options.Container)
             : _options.AudioFormat == MediaFeatures.Original ? (_video?.HasHiRes == true ? "flac" : "m4a")
             : _options.AudioFormat;
         PreviewText.Text = $"{L.Get("Options_PreviewRoot")}\\{NamingTemplate.Preview(_options.FileNameTemplate, _options.FolderTemplate, ext, request.WriteSubtitles)}";
-        PreviewIcon.Glyph = subtitles ? "\uED1E" : cover ? "" : video ? "" : "";
+        PreviewIcon.Glyph = subtitles ? "\uED1E" : cover || gif ? "" : video ? "" : "";
         var unknown = NamingTemplate.UnknownVariables(_options.FileNameTemplate);
         UnknownVariableText.Visibility = unknown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (unknown.Count > 0)

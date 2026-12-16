@@ -125,6 +125,7 @@
   <data name="Downloads_PauseAll" xml:space="preserve"><value>Pause all</value></data>
   <data name="Downloads_Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Downloads_ResumeAll" xml:space="preserve"><value>Resume all</value></data>
+  <data name="Downloads_RetryFailed" xml:space="preserve"><value>Retry all failed</value></data>
   <data name="Downloads_Search" xml:space="preserve"><value>Search titles and links</value></data>
   <data name="Downloads_Title" xml:space="preserve"><value>Downloads</value></data>
   <data name="Drop_Caption" xml:space="preserve"><value>Download with VidFlow</value></data>
@@ -144,6 +145,7 @@
   <data name="Error_DouyinUnavailable" xml:space="preserve"><value>Couldn&apos;t get this Douyin video. It may have been deleted or be private, or it may need an account (sign in to Douyin on the Accounts page).</value></data>
   <data name="Error_EmbedSubtitles" xml:space="preserve"><value>Could not put the subtitles into the video</value></data>
   <data name="Error_EmptyPlaylist" xml:space="preserve"><value>This playlist has no downloadable videos.</value></data>
+  <data name="Error_GifNeedsFfmpeg" xml:space="preserve"><value>Saving as GIF needs ffmpeg. Install it in Settings → About &amp; updates.</value></data>
   <data name="Error_Network" xml:space="preserve"><value>Network error. Reaching YouTube may require a proxy (Settings → Network and speed).</value></data>
   <data name="Error_NoCover" xml:space="preserve"><value>This video has no cover image.</value></data>
   <data name="Error_NoFfmpeg" xml:space="preserve"><value>ffmpeg is required for this. Install it in Settings → About &amp; updates.</value></data>
@@ -172,6 +174,7 @@
   <data name="Home_BiliLoginHintTitle" xml:space="preserve"><value>Sign in for higher quality</value></data>
   <data name="Home_BrowserCookiesFailed" xml:space="preserve"><value>Couldn&apos;t read the browser&apos;s cookies (Chrome / Edge lock them while running), so they were skipped. In-app sign-in is more reliable.</value></data>
   <data name="Home_BrowserCookiesFailedTitle" xml:space="preserve"><value>Browser cookies unavailable</value></data>
+  <data name="Home_ClearTip" xml:space="preserve"><value>Clear link and parsed results</value></data>
   <data name="Home_ClipboardEmpty" xml:space="preserve"><value>No link found on the clipboard.</value></data>
   <data name="Home_ConfirmManyBody" xml:space="preserve"><value>{0} videos will be queued and downloaded a few at a time. You can pause or cancel any time.</value></data>
   <data name="Home_ConfirmManyTitle" xml:space="preserve"><value>Add this many downloads?</value></data>
@@ -291,6 +294,7 @@
   <data name="Login_WebViewFailed" xml:space="preserve"><value>The built-in browser (WebView2) couldn&apos;t start: {0}</value></data>
   <data name="Mode_Audio" xml:space="preserve"><value>Audio</value></data>
   <data name="Mode_Cover" xml:space="preserve"><value>Cover</value></data>
+  <data name="Mode_Gif" xml:space="preserve"><value>GIF</value></data>
   <data name="Mode_M4a" xml:space="preserve"><value>Audio (M4A)</value></data>
   <data name="Mode_Mp3" xml:space="preserve"><value>Audio (MP3)</value></data>
   <data name="Mode_Photos" xml:space="preserve"><value>Photos</value></data>
@@ -517,6 +521,7 @@
   <data name="Status_CompletedNoSubtitles" xml:space="preserve"><value>Completed · {0} · no subtitles: {1}</value></data>
   <data name="Status_Connecting" xml:space="preserve"><value>Connecting…</value></data>
   <data name="Status_Converting" xml:space="preserve"><value>Converting audio…</value></data>
+  <data name="Status_ConvertingGif" xml:space="preserve"><value>Creating GIF…</value></data>
   <data name="Status_Merging" xml:space="preserve"><value>Merging video and audio…</value></data>
   <data name="Status_Next" xml:space="preserve"><value>Next in queue</value></data>
   <data name="Status_Paused" xml:space="preserve"><value>Paused</value></data>

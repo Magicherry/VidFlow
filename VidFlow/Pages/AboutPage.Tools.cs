@@ -89,7 +89,7 @@ public sealed partial class AboutPage
     void ShowTool(Row row)
     {
         var c = row.Component;
-        ToolTipService.SetToolTip(row.Card, c.Path());
+        ToolTipService.SetToolTip(row.Card, c.ResolvedPath);
         var purpose = L.Get(c.PurposeKey);
         var version = c.Name == "ffmpeg" ? ComponentUpdater.ShortFfmpeg(c.Version) : c.Version;
         row.Card.Description = c.State switch

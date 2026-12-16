@@ -28,8 +28,8 @@ public static class SizeEstimator
     {
         if (PickVideo(formats, height, options, preferH264) is not { } video) return null;
         if (SizeOf(video, formats, duration) is not { } videoBytes) return null;
-        // A stream with sound built in has nothing merged into it.
-        if (video.HasAudio) return videoBytes;
+        // A stream with sound built in (or a GIF download, which drops audio) has nothing merged into it.
+        if (video.HasAudio || options.Mode == DownloadRequest.GifMode) return videoBytes;
         return videoBytes + (PickAudio(formats, options) is { } audio ? SizeOf(audio, formats, duration) ?? 0 : 0);
     }
 

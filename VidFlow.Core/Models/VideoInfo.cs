@@ -105,7 +105,7 @@ public sealed class PlaylistEntry
 /// parameters have defaults so download lists saved by older versions still load.</summary>
 public sealed record DownloadRequest(
     string Url,
-    string Mode,                      // video | audio | cover | subtitles | photos (older lists may contain mp3 / m4a, meaning audio)
+    string Mode,                      // video | audio | gif | cover | subtitles | photos (older lists may contain mp3 / m4a, meaning audio)
     int MaxHeight,                    // 0 = best
     bool WriteSubtitles,
     string OutputFolder,              // base folder; FolderTemplate subfolders go inside it
@@ -132,8 +132,13 @@ public sealed record DownloadRequest(
 
     /// <summary>The subtitles alone, in <see cref="SubtitleFormat"/>, see <c>SubtitleFiles</c>.</summary>
     public const string SubtitlesMode = "subtitles";
+
+    /// <summary>A video saved as an animated GIF via ffmpeg.</summary>
+    public const string GifMode = "gif";
+
     public bool IsSubtitles => Mode == SubtitlesMode;
     public bool IsPhotos => Mode == PhotosMode;
+    public bool IsGif => Mode == GifMode;
 
     /// <summary>Output format for audio-only downloads ("best" keeps the source's own format).</summary>
     public string AudioOutputFormat => Mode switch
@@ -143,5 +148,5 @@ public sealed record DownloadRequest(
     };
 
     /// <summary>The picture or sound chosen can't go in MP4 (yt-dlp would merge into MKV anyway): say MKV up front.</summary>
-    public bool NeedsMkv => !IsAudio && !IsCover && !IsPhotos && !IsSubtitles && (DynamicRange == MediaFeatures.DolbyVision || AudioFormat == MediaFeatures.HiRes);
+    public bool NeedsMkv => !IsAudio && !IsCover && !IsPhotos && !IsSubtitles && !IsGif && (DynamicRange == MediaFeatures.DolbyVision || AudioFormat == MediaFeatures.HiRes);
 }

@@ -23,6 +23,10 @@ public static class DownloadLabels
         {
             mode = L.Get("Mode_Cover");
         }
+        else if (r.IsGif)
+        {
+            mode = r.MaxHeight > 0 ? $"GIF · {r.MaxHeight}p" : "GIF";
+        }
         else if (r.IsAudio)
         {
             mode = AudioOutputLabel(r.AudioOutputFormat);
@@ -53,6 +57,11 @@ public static class DownloadLabels
         {
             parts.Add(L.Get("Mode_Subtitles"));
             parts.Add(SubtitleFiles.ShortName(SubtitleFiles.Normalize(t.SubtitleFormat)));
+        }
+        else if (t.Mode == DownloadRequest.GifMode)
+        {
+            parts.Add(L.Get("Mode_Gif"));
+            parts.Add(t.MaxHeight > 0 ? $"{t.MaxHeight}p" : L.Get("Quality_Best"));
         }
         else if (t.Mode == "audio")
         {

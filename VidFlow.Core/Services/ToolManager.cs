@@ -319,7 +319,7 @@ public static class ToolManager
         }
     }
 
-    static async Task<string?> RunAsync(string exe, IEnumerable<string> args, CancellationToken ct = default)
+    static Task<string?> RunAsync(string exe, IEnumerable<string> args, CancellationToken ct = default) => Task.Run(async () =>
     {
         try
         {
@@ -343,5 +343,5 @@ public static class ToolManager
             Log.Warn($"Running {Path.GetFileName(exe)} failed: {ex.Message}");
             return null;
         }
-    }
+    }, ct);
 }

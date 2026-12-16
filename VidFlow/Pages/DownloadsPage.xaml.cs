@@ -24,7 +24,8 @@ public sealed partial class DownloadsPage : Page
             .. PlatformExtensions.Supported.Select(p => (p.ToString(), p.DisplayName()))]);
         PlatformCombo.SelectedIndex = 0;
         SettingsPage.AddItems(KindCombo, ("", L.Get("Downloads_AllKinds")), (nameof(DownloadKind.Video), L.Get("Mode_Video")),
-            (nameof(DownloadKind.Audio), L.Get("Mode_Audio")), (nameof(DownloadKind.Cover), L.Get("Mode_Cover")),
+            (nameof(DownloadKind.Audio), L.Get("Mode_Audio")), (nameof(DownloadKind.Gif), L.Get("Mode_Gif")),
+            (nameof(DownloadKind.Cover), L.Get("Mode_Cover")),
             (nameof(DownloadKind.Photos), L.Get("Mode_Photos")), (nameof(DownloadKind.Subtitles), L.Get("Mode_Subtitles")));
         KindCombo.SelectedIndex = 0;
         StatusBar.SelectedItem = StatusBar.Items[0];
@@ -132,6 +133,7 @@ public sealed partial class DownloadsPage : Page
     void Remove_Click(object sender, RoutedEventArgs e) => App.Downloads.Remove(ItemOf(sender));
     void PauseAll_Click(object sender, RoutedEventArgs e) => App.Downloads.PauseAll();
     void ResumeAll_Click(object sender, RoutedEventArgs e) => App.Downloads.ResumeAll();
+    void RetryFailed_Click(object sender, RoutedEventArgs e) => App.Downloads.RetryAllFailed();
 
     async void ClearFinished_Click(object sender, RoutedEventArgs e)
     {
@@ -156,6 +158,11 @@ public sealed partial class DownloadsPage : Page
         var package = new DataPackage();
         package.SetText($"{item.Title}\n{item.Request.Url}\n\n{item.StatusText}\n\n{item.ErrorDetail}");
         Clipboard.SetContent(package);
+    }
+
+    void DownloadRow_DoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e)
+    {
+        if (ItemOf(sender) is { IsCompleted: true }) OpenFile_Click(sender, new RoutedEventArgs());
     }
 
     void OpenFile_Click(object sender, RoutedEventArgs e)

@@ -35,7 +35,7 @@ public static class MediaConverter
         ["lrc"] = MediaKind.Subtitle,
     };
 
-    public static readonly string[] VideoTargets = ["mp4", "mkv", "mov", "webm"];
+    public static readonly string[] VideoTargets = ["mp4", "mkv", "mov", "webm", "gif"];
     public static readonly string[] AudioTargets = ["mp3", "m4a", "opus", "flac", "wav"];
     public static readonly string[] ImageTargets = ["jpg", "png", "webp", "bmp"];
 
@@ -132,6 +132,7 @@ public static class MediaConverter
     /// <summary>ffmpeg's arguments for a video or audio conversion (pure, for testing). Progress goes to stdout.</summary>
     public static List<string> Arguments(string source, string dest, string target, MediaProbe probe)
     {
+        if (target == "gif") return GifArguments(source, dest, withProgress: true);
         var args = new List<string> { "-hide_banner", "-v", "error", "-y", "-i", source, "-progress", "pipe:1", "-nostats" };
         if (IsAudioTarget(target))
         {
@@ -190,6 +191,20 @@ public static class MediaConverter
             _ => [],
         });
         args.Add(dest);
+        return args;
+    }
+
+    /// <summary>ffmpeg's arguments for turning a video into a looping GIF using a generated palette.</summary>
+    public static List<string> GifArguments(string source, string dest, int maxHeight = 0, bool withProgress = false)
+    {
+        // Cap at the chosen shorter side (or 720px on the longer side when "best"), 15 fps, with a per-video palette.
+        var scale = maxHeight > 0
+            ? $"scale='if(gt(iw,ih),-1,min({maxHeight},iw))':'if(gt(iw,ih),min({maxHeight},ih),-1)':flags=lanczos"
+            : "scale='if(gt(iw,ih),min(720,iw),-1)':'if(gt(iw,ih),-1,min(720,ih))':flags=lanczos";
+        var filter = $"fps=15,{scale},split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle";
+        var args = new List<string> { "-hide_banner", "-v", "error", "-y", "-i", source };
+        if (withProgress) args.AddRange(["-progress", "pipe:1", "-nostats"]);
+        args.AddRange(["-an", "-sn", "-dn", "-vf", filter, "-loop", "0", dest]);
         return args;
     }
 
@@ -255,6 +270,23 @@ public static class MediaConverter
             }
             File.Move(part, dest, overwrite: false);
             onProgress(100);
+        }
+        finally
+        {
+            TryDelete(part);
+        }
+    }
+
+    /// <summary>Turns a downloaded video into a looping GIF at <paramref name="dest"/> (via a ".part" file first).</summary>
+    public static async Task ConvertToGifAsync(string source, string dest, int maxHeight, CancellationToken ct)
+    {
+        var ffmpeg = ToolManager.FfmpegPath ?? throw new YtDlpException(L.Get("Error_GifNeedsFfmpeg"));
+        Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+        var part = PartPath(dest);
+        try
+        {
+            await RunFfmpegAsync(ffmpeg, GifArguments(source, part, maxHeight), null, ct);
+            File.Move(part, dest, overwrite: true);
         }
         finally
         {

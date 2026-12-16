@@ -13,14 +13,17 @@ public static class PhotoPosts
 {
     public static DownloadRequest Request(string url, string folder) => new(url, DownloadRequest.PhotosMode, 0, false, folder);
 
-    /// <summary>"Title [id]": a folder of its own, since a post is several files.</summary>
-    public static string FolderName(PhotoPost post)
+    /// <summary>Cleans invalid filename characters and trims to 80 characters.</summary>
+    public static string SafeFolderName(string title, string fallback = "")
     {
         var invalid = Path.GetInvalidFileNameChars();
-        var title = new string(post.Title.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
-        if (title.Length > 80) title = title[..80].TrimEnd();
-        return $"{title} [{post.Id}]";
+        var clean = new string(title.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
+        if (clean.Length > 80) clean = clean[..80].TrimEnd();
+        return clean.Length > 0 ? clean : fallback;
     }
+
+    /// <summary>"Title [id]": a folder of its own, since a post is several files.</summary>
+    public static string FolderName(PhotoPost post) => $"{SafeFolderName(post.Title)} [{post.Id}]";
 
     /// <summary>Saves the images as 01.jpg, 02.jpg… and the post's sound if it can be had. Files already there are kept,
     /// so a paused download carries on. Returns the first image; null if an image couldn't be fetched.</summary>
@@ -83,6 +86,7 @@ public static class PhotoPosts
         "image/jpeg" => ".jpg",
         "image/png" => ".png",
         "image/webp" => ".webp",
+        "image/gif" => ".gif",
         "image/heic" => ".heic",
         "audio/mpeg" or "audio/mp3" => ".mp3",
         "audio/mp4" or "audio/aac" or "video/mp4" => ".m4a",
