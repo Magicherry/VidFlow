@@ -1,9 +1,9 @@
-﻿; VidFlow installer (Inno Setup 6). Build with:  pwsh tools/build-release.ps1
+; VidFlow installer (Inno Setup 6). Build with:  pwsh tools/build-release.ps1
 ; Per-user install, no administrator rights required.
 
 #define AppName "VidFlow"
 #ifndef AppVersion
-  #define AppVersion "1.8.1"
+  #define AppVersion "1.8.2"
 #endif
 ; x64 or arm64 (build-release.ps1 builds both).
 #ifndef Arch
